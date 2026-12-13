@@ -1,0 +1,47 @@
+[package]
+name = "circom-metalzk"
+version = "0.1.0"
+edition = "2024"
+build = "build.rs"
+
+[dependencies]
+metalzk-adapters = { git = "https://github.com/metalzk-labs/metalzk-sdk.git", tag = "v1.7.0", features = ["arkworks"] }
+ark-bn254 = "0.6"
+ark-groth16 = "0.6"
+ark-serialize = "0.6"
+ark-std = "0.6"
+witnesscalc-adapter = "0.1.7"
+anyhow = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }
+utils = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+
+[build-dependencies]
+witnesscalc-adapter = "0.1.7"
+
+[[bench]]
+name = "sha256_bench"
+harness = false
+
+[[bench]]
+name = "keccak_bench"
+harness = false
+
+[[bench]]
+name = "poseidon_bench"
+harness = false
+
+[[bin]]
+name = "sha256_mem_circom_metalzk"
+path = "src/bin/sha256_mem.rs"
+
+[[bin]]
+name = "keccak_mem_circom_metalzk"
+path = "src/bin/keccak_mem.rs"
+
+[[bin]]
+name = "poseidon_mem_circom_metalzk"
+path = "src/bin/poseidon_mem.rs"
