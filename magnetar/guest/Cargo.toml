@@ -1,0 +1,43 @@
+[workspace]
+
+[package]
+name = "magnetar-csp-guests"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+magnetar-guest = { git = "https://github.com/linqining/MagnetarVM.git", rev = "c53c818d5a7b5565abcf049328496cd1a165191f" }
+
+[[bin]]
+name = "sha256"
+path = "src/bin/sha256.rs"
+
+[[bin]]
+name = "keccak"
+path = "src/bin/keccak.rs"
+
+[[bin]]
+name = "blake3"
+path = "src/bin/blake3.rs"
+
+[[bin]]
+name = "ecdsa_secp256k1"
+path = "src/bin/ecdsa_secp256k1.rs"
+
+[[bin]]
+name = "ecdsa_p256"
+path = "src/bin/ecdsa_p256.rs"
+
+[[bin]]
+name = "poseidon"
+path = "src/bin/poseidon.rs"
+
+[[bin]]
+name = "poseidon2"
+path = "src/bin/poseidon2.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

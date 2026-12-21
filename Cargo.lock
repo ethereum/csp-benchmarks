@@ -5185,6 +5185,47 @@ dependencies = [
 ]
 
 [[package]]
+name = "magnetar"
+version = "0.1.0"
+dependencies = [
+ "bincode 1.3.3",
+ "clap",
+ "criterion",
+ "magnetar-fast",
+ "magnetar-guest",
+ "utils",
+]
+
+[[package]]
+name = "magnetar-fast"
+version = "0.1.0"
+source = "git+https://github.com/linqining/MagnetarVM.git?rev=c53c818d5a7b5565abcf049328496cd1a165191f#c53c818d5a7b5565abcf049328496cd1a165191f"
+dependencies = [
+ "bincode 1.3.3",
+ "bytemuck",
+ "libc",
+ "magnetar-spec",
+ "rayon",
+ "serde",
+ "sha2 0.10.9",
+ "thiserror 2.0.18",
+]
+
+[[package]]
+name = "magnetar-guest"
+version = "0.1.0"
+source = "git+https://github.com/linqining/MagnetarVM.git?rev=c53c818d5a7b5565abcf049328496cd1a165191f#c53c818d5a7b5565abcf049328496cd1a165191f"
+
+[[package]]
+name = "magnetar-spec"
+version = "0.1.0"
+source = "git+https://github.com/linqining/MagnetarVM.git?rev=c53c818d5a7b5565abcf049328496cd1a165191f#c53c818d5a7b5565abcf049328496cd1a165191f"
+dependencies = [
+ "serde",
+ "thiserror 2.0.18",
+]
+
+[[package]]
 name = "malloc_buf"
 version = "0.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
