@@ -67,6 +67,7 @@ pub enum ProvingSystem {
     StarkV,
     Flock,
     Halo2,
+    Magnetar,
     SpartanWhir,
     // Extend as needed
 }
@@ -91,6 +92,7 @@ impl ProvingSystem {
             ProvingSystem::StarkV => "stark-v",
             ProvingSystem::Flock => "flock",
             ProvingSystem::Halo2 => "halo2",
+            ProvingSystem::Magnetar => "magnetar",
             ProvingSystem::SpartanWhir => "spartan-whir",
         }
     }

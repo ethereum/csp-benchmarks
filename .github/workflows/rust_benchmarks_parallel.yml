@@ -196,6 +196,9 @@ jobs:
       - name: Install RISC-V target for Stark-V
         run: rustup target add riscv32im-unknown-none-elf --toolchain nightly-2026-03-14
 
+      - name: Install RISC-V target for MagnetarVM
+        run: rustup target add riscv64imac-unknown-none-elf --toolchain nightly-2026-03-14
+
       - name: Install RISC0 toolchain
         uses: ./.github/actions/install-risc0
 
@@ -358,6 +361,11 @@ jobs:
         if: ${{ contains(matrix.crate, 'stark-v') }}
         run: |
           rustup target add riscv32im-unknown-none-elf --toolchain nightly-2026-03-14
+
+      - name: Install RISC-V target for magnetar
+        if: ${{ contains(matrix.crate, 'magnetar') }}
+        run: |
+          rustup target add riscv64imac-unknown-none-elf --toolchain nightly-2026-03-14
 
       - name: Install circom
         if: ${{ contains(matrix.crate, 'circom') }}
