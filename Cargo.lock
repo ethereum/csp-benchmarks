@@ -1783,6 +1783,7 @@ dependencies = [
  "k256 0.13.4",
  "num-bigint 0.4.6",
  "p256 0.13.2",
+ "rust-rapidsnark",
  "serde_json",
  "utils",
  "witnesscalc-adapter",

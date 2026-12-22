@@ -1,4 +1,7 @@
-use circom::sha256::{prepare, prove};
+use circom::{
+    PreparedProver,
+    sha256::{prepare, prove},
+};
 use clap::Parser;
 
 #[derive(Parser, Debug)]
@@ -16,5 +19,6 @@ fn main() {
 
 fn sha256_mem(input_size: usize) {
     let (witness_fn, input_str, zkey_path) = prepare(input_size);
-    let _ = prove(witness_fn, input_str, zkey_path);
+    let prover = PreparedProver::load(&zkey_path).expect("Unable to load the zkey");
+    let _ = prove(witness_fn, input_str, &prover);
 }
