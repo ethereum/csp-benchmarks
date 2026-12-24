@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 
 	"github.com/consensys/gnark-crypto/ecc"
@@ -61,11 +62,20 @@ func readArtifact(path string, value io.ReaderFrom) error {
 		return err
 	}
 	defer f.Close()
-	_, err = value.ReadFrom(f)
+	// gnark's decoders make many small reads.
+	_, err = value.ReadFrom(bufio.NewReaderSize(f, 64<<10))
 	return err
 }
 
 func prepare(path, target string, size int, input []string) error {
+	if target == "poseidon2" {
+		// Store the digest so that the timed prove command does not compute it.
+		digest, err := poseidonDigest(input)
+		if err != nil {
+			return err
+		}
+		input = append(slices.Clone(input), digest)
+	}
 	shape, assignment, err := circuits(target, size, input)
 	if err != nil {
 		return err

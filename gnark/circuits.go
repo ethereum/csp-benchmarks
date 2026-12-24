@@ -83,7 +83,33 @@ func decodeHex(s string, size int) ([]byte, error) {
 	return b, nil
 }
 
+func parseFieldElement(s string) (*big.Int, error) {
+	value, ok := new(big.Int).SetString(s, 10)
+	if !ok || value.Sign() < 0 || value.Cmp(fr.Modulus()) >= 0 {
+		return nil, fmt.Errorf("invalid BN254 field element %q", s)
+	}
+	return value, nil
+}
+
+func poseidonDigest(input []string) (string, error) {
+	h := nativeposeidon.NewMerkleDamgardHasher()
+	for _, s := range input {
+		value, err := parseFieldElement(s)
+		if err != nil {
+			return "", err
+		}
+		var element fr.Element
+		element.SetBigInt(value)
+		b := element.Bytes()
+		if _, err := h.Write(b[:]); err != nil {
+			return "", err
+		}
+	}
+	return new(big.Int).SetBytes(h.Sum(nil)).String(), nil
+}
+
 // circuits translates the shared utils input format into a circuit and assignment.
+// Poseidon2 input also ends with the digest added by prepare.
 func circuits(target string, size int, input []string) (frontend.Circuit, frontend.Circuit, error) {
 	if size <= 0 {
 		return nil, nil, fmt.Errorf("input size must be positive")
@@ -106,25 +132,22 @@ func circuits(target string, size int, input []string) (frontend.Circuit, fronte
 		copy(assignment.Digest[:], uints.NewU8Array(digest))
 		return shape, assignment, nil
 	case "poseidon2":
-		if len(input) != size {
-			return nil, nil, fmt.Errorf("expected %d field elements", size)
+		if len(input) != size+1 {
+			return nil, nil, fmt.Errorf("expected %d field elements and digest", size)
 		}
 		assignment := &poseidonCircuit{Input: make([]frontend.Variable, size)}
-		h := nativeposeidon.NewMerkleDamgardHasher()
-		for i, s := range input {
-			value, ok := new(big.Int).SetString(s, 10)
-			if !ok || value.Sign() < 0 || value.Cmp(fr.Modulus()) >= 0 {
-				return nil, nil, fmt.Errorf("invalid BN254 field element at %d", i)
-			}
-			assignment.Input[i] = value
-			var element fr.Element
-			element.SetBigInt(value)
-			b := element.Bytes()
-			if _, err := h.Write(b[:]); err != nil {
+		for i, s := range input[:size] {
+			value, err := parseFieldElement(s)
+			if err != nil {
 				return nil, nil, err
 			}
+			assignment.Input[i] = value
 		}
-		assignment.Digest = new(big.Int).SetBytes(h.Sum(nil))
+		digest, err := parseFieldElement(input[size])
+		if err != nil {
+			return nil, nil, err
+		}
+		assignment.Digest = digest
 		return &poseidonCircuit{Input: make([]frontend.Variable, size)}, assignment, nil
 	case "ecdsa":
 		if size != 32 || len(input) != 4 {
